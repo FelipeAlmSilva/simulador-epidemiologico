@@ -204,3 +204,51 @@ def excluir_simulacao(conn: sqlite3.Connection, simulacao_id: int) -> None:
     """Apaga a simulação e, em cascata, seus valores e resultados."""
     with conn:
         conn.execute("DELETE FROM simulacao WHERE id = ?", (simulacao_id,))
+
+def salvar_calibracao_db(
+    conn: sqlite3.Connection,
+    simulacao_id: int,
+    metodo: str,
+    metrica: str,
+    erro: float,
+    periodo_inicio: str,
+    periodo_fim: str,
+    referencia_fonte: str = "Painel COVID-19 / SES-RJ & DATASUS (SIVEP-Gripe / SIM)",
+) -> int:
+    """Registra a fonte observacional e o resultado da calibração no banco SQLite."""
+    with conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO fonte (codigo, referencia, tipo, data_acesso) VALUES (?, ?, 'dado_oficial', date('now'))",
+            ("datasus_rj", referencia_fonte),
+        )
+        fonte_id = conn.execute("SELECT id FROM fonte WHERE codigo = 'datasus_rj'").fetchone()["id"]
+        cal_id = conn.execute(
+            "INSERT INTO calibracao (simulacao_id, fonte_id, metodo, metrica, erro, periodo_inicio, periodo_fim) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (simulacao_id, fonte_id, metodo, metrica, float(erro), periodo_inicio, periodo_fim),
+        ).lastrowid
+    return cal_id
+
+def salvar_calibracao_db(
+    conn: sqlite3.Connection,
+    simulacao_id: int,
+    metodo: str,
+    metrica: str,
+    erro: float,
+    periodo_inicio: str,
+    periodo_fim: str,
+    referencia_fonte: str = "Painel COVID-19 / SES-RJ & DATASUS (SIVEP-Gripe / SIM)",
+) -> int:
+    """Registra a fonte observacional e o resultado da calibração no banco SQLite."""
+    with conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO fonte (codigo, referencia, tipo, data_acesso) VALUES (?, ?, 'dado_oficial', date('now'))",
+            ("datasus_rj", referencia_fonte),
+        )
+        fonte_id = conn.execute("SELECT id FROM fonte WHERE codigo = 'datasus_rj'").fetchone()["id"]
+        cal_id = conn.execute(
+            "INSERT INTO calibracao (simulacao_id, fonte_id, metodo, metrica, erro, periodo_inicio, periodo_fim) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (simulacao_id, fonte_id, metodo, metrica, float(erro), periodo_inicio, periodo_fim),
+        ).lastrowid
+    return cal_id
